@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Songwriting Inspiration Generator</title>
+    <style>
+        :root {
+            --primary-accent: #ff9a47;
+            --secondary-color: #ffffff;
+            --background: #131313;
+            --text-color: #E0E0E0;
+            --card-bg: #1e1e1e;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--primary-accent);
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            font-weight: 300;
+        }
+
+        .generate-section {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, var(--primary-accent), #ff7e24);
+            color: var(--background);
+            border: none;
+            padding: 18px 48px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(255, 154, 71, 0.3);
+            min-width: 200px;
+            min-height: 56px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 154, 71, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+            opacity: 0;
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .result-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 24px;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            animation: slideUp 0.4s ease backwards;
+        }
+
+        .result-card:nth-child(1) { animation-delay: 0.05s; }
+        .result-card:nth-child(2) { animation-delay: 0.1s; }
+        .result-card:nth-child(3) { animation-delay: 0.15s; }
+        .result-card:nth-child(4) { animation-delay: 0.2s; }
+        .result-card:nth-child(5) { animation-delay: 0.25s; }
+        .result-card:nth-child(6) { animation-delay: 0.3s; }
+        .result-card:nth-child(7) { animation-delay: 0.35s; }
+        .result-card:nth-child(8) { animation-delay: 0.4s; }
+        .result-card:nth-child(9) { animation-delay: 0.45s; }
+        .result-card:nth-child(10) { animation-delay: 0.5s; }
+        .result-card:nth-child(11) { animation-delay: 0.55s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card:hover {
+            border-color: var(--primary-accent);
+            box-shadow: 0 4px 20px rgba(255, 154, 71, 0.15);
+        }
+
+        .result-label {
+            color: var(--primary-accent);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            color: var(--secondary-color);
+            font-size: 1.3rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .multi-value {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .multi-value-item {
+            color: var(--secondary-color);
+            font-size: 1.1rem;
+            padding: 8px 12px;
+            background: rgba(255, 154, 71, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-accent);
+            transition: var(--transition);
+        }
+
+        .arrangement-item {
+            color: var(--secondary-color);
+            font-size: 1rem;
+            padding: 10px 14px;
+            background: rgba(255, 154, 71, 0.1);
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .arrangement-arrow {
+            color: var(--primary-accent);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .refresh-btn {
+            background: rgba(255, 154, 71, 0.15);
+            border: 1px solid rgba(255, 154, 71, 0.3);
+            color: var(--primary-accent);
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 154, 71, 0.25);
+            border-color: var(--primary-accent);
+            transform: scale(1.05);
+        }
+
+        .refresh-btn:active {
+            transform: scale(0.95);
+        }
+
+        .refreshing {
+            animation: spin 0.5s ease-in-out;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .value-refresh {
+            animation: valueRefresh 0.5s ease;
+        }
+
+        @keyframes valueRefresh {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            50% {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            51% {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            header {
+                margin-bottom: 30px;
+            }
+
+            .generate-btn {
+                width: 100%;
+                max-width: 300px;
+                padding: 16px 36px;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .result-card {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .result-value {
+                font-size: 1.1rem;
+            }
+
+            .multi-value-item {
+                font-size: 1rem;
+            }
+
+            .arrangement-item {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Songwriting Inspiration</h1>
+            <p class="subtitle">Generate Random Creative Prompts</p>
+        </header>
+
+        <section class="generate-section">
+            <button class="generate-btn" id="generateBtn" aria-label="Generate new inspiration">
+                Generate Inspiration
+            </button>
+        </section>
+
+        <section id="resultsSection" class="hidden">
+            <div class="results-grid" id="resultsGrid"></div>
+        </section>
+
+        <footer>
+            <p>Click generate to spark your creativity</p>
+        </footer>
+    </main>
+
+    <script>
+    const data = {
+    genres: [
+        'Pop', 'Hip-Hop', 'Rock', 'R&B', 'Electronic', 'Jazz', 'Country', 'Indie', 'Soul', 'Funk', 
+        'Latin', 'Ambient', 'House', 'Techno', 'Dubstep', 'Trap', 
+        'Lo-Fi', 'Drum & Bass', 'UK Garage', 'Bossa Nova',
+        'Gospel', 'Folk', 'Metal', 'Punk', 'Emo', 'Grunge', 
+        'Progressive', 'Psychedelic', 'Disco', 'Motown', 'Future Bass',
+        'Downtempo', 'Trip-Hop', 'Jungle', 'Hardstyle', 'Trance', 'Deep House',
+        'Acid House', 'Garage Rock',
+        'Ska', 'Salsa', 'Bedroom Pop',
+        'Smooth Jazz', 'Swing', 'Big Band', 'Ragtime', 'Synth-Pop', 'Industrial', 'Emo Rap', 'Boom Bap', 'Grime',
+        'UK Drill', 'Chillhop', 'Jazz Rap', 'Funk Carioca', 'Tropical House', 'Electro Swing'
+    ],
+    
+    structures: [
+        'I, V, vi, IV',
+        'I, IV, V',
+        'vi, IV, I, V',
+        'I, vi, IV, V',
+        'ii, V, I',
+        'I, IV, vi, V',
+        'vi, V, IV, V',
+        'I, iii, IV, V',
+        'I, V, IV',
+        'I, bVII, IV',
+        'i, bVI, bVII, i',
+        'i, bVII, bVI, V',
+        'I, V, vi, iii, IV, I, IV, V',
+        'vi, V, IV, iii',
+        'I, iii, vi, V',
+        'I, bIII, IV, V',
+        'I, IV, bVII, IV',
+        'vi, bVII, I, V',
+        'i, iv, v',
+        'i, VI, III, VII',
+        'I, II, IV, V',
+        'I, bVI, bVII, I',
+        'vi, ii, V, I',
+        'I, vi, ii, V',
+        'iii, vi, ii, V',
+        'I, Imaj7, I7, IV',
+        'Im, IVm, Vm',
+        'I, V/vi, vi, V',
+        'I, IV, I, V',
+        'I, bII, I',
+        'vi, IV, V, I',
+        'I, V, IV, iv',
+        'I, IV, V, IV',
+        'vi, I, V, IV',
+        'I, ♯IV°, ii, V',
+        'I, vi, iii, V',
+        'bVI, bVII, I',
+        'i, bVI, bIII, bVII',
+        'I, Vsus4, V, I',
+        'I, iii, IV, iv'
+    ],
+        
+        bpms: [
+            '60-70',
+            '70-80',
+            '80-90',
+            '90-100',
+            '100-110',
+            '110-120',
+            '120-130',
+            '130-140',
+            '140-150',
+            '150-160',
+            '160-170',
+            '170-180'
+        ],
+        
+        vibes: [
+        'Funky', 'Melancholic', 'Uplifting', 'Dark', 'Dreamy', 'Energetic', 'Chill', 'Aggressive', 
+        'Nostalgic', 'Mysterious', 'Romantic', 'Ethereal', 'Groovy', 'Tense', 'Euphoric', 'Somber',
+        'Playful', 'Haunting', 'Triumphant', 'Intimate', 'Epic', 'Serene', 'Anxious', 'Hopeful',
+        'Bittersweet', 'Whimsical', 'Brooding', 'Sensual', 'Hypnotic', 'Chaotic', 'Peaceful',
+        'Rebellious', 'Confident', 'Vulnerable', 'Majestic', 'Quirky', 'Ominous', 'Carefree',
+        'Sophisticated', 'Raw', 'Polished', 'Gritty', 'Luxurious', 'Minimalist', 'Maximalist',
+        'Psychedelic', 'Meditative', 'Frantic', 'Lazy', 'Sexy', 'Innocent', 'Cynical', 'Optimistic',
+        'Desperate', 'Content', 'Restless', 'Celebratory', 'Reflective', 'Defiant', 'Yearning',
+        'Comforting', 'Unsettling', 'Inspiring', 'Defeated', 'Determined', 'Spacey', 'Earthy',
+        'Industrial', 'Organic', 'Futuristic', 'Vintage', 'Tropical', 'Nordic', 'Urban', 'Rural'
+    ],
+    
+    percussionStyles: [
+        'Steady', 'Groovy', 'Syncopated', 'Minimal', 'Complex', 'Driving', 'Laid-Back', 'Tribal', 
+        'Shuffled', 'Off-Beat', 'Four-on-Floor', 'Breakbeat', 'Half-Time', 'Double-Time', 'Swung',
+        'Straight', 'Polyrhythmic', 'Military', 'Skittering', 'Boom-Bap', 'Trap-Style', 'Drill-Style',
+        'Latin-Influenced', 'Afro-Cuban', 'Brazilian', 'Sparse', 'Dense', 'Glitchy', 'Quantized',
+        'Humanized', 'Tight', 'Loose', 'Punchy', 'Soft', 'Aggressive', 'Ghost-Note Heavy',
+        'Rim-Focused', 'Tom-Heavy', 'Cymbal-Heavy', 'Hi-Hat Focused', 'Clap-Heavy', 'Snap-Based',
+        'Finger-Snap', '808-Style', '909-Style', 'Live Kit', 'Electronic', 'Acoustic', 'Hybrid',
+        'Reverb-Drenched', 'Dry', 'Compressed', 'Dynamic', 'Machine-Gun', 'Stuttering', 'Rolling',
+        'Marching', 'Jazzy', 'Funky', 'Disco-Style', 'House-Style', 'Techno-Style', 'Dubstep-Style',
+        'DnB-Style', 'Garage-Style', 'Two-Step', 'Three-Against-Four', 'Samba-Style', 'Reggaeton-Style',
+        'Industrial', 'Lo-Fi', 'Bit-Crushed',
+        'Filtered', 'Gated', 'Reversed', 'Pitch-Shifted', 'Side-Chained'
+    ],
+    
+    bassStyles: [
+        'Melodic', 'Short/Pluck', 'Sustained', 'Walking', 'Funky', 'Sub', 'Reese', 'Slap', 'Synth', 
+        'Thick', 'Bouncy', 'Growling', 'Rubbery', 'Woody', 'Fuzzy', 'Clean', 'Distorted', 'Filtered',
+        'Wobble', 'Steppy', 'Rolling', 'Aggressive', 'Smooth', 'Punchy', 'Deep', 'Mid-Range',
+        'High-Passed', 'Scooped', 'Full-Frequency', 'Mono', 'Wide', 'Octave', 'Fifths', 'Chromatic',
+        'Pedal-Tone', 'Ostinato', 'Counter-Melody', 'Call-Response', 'Staccato', 'Legato', 'Gliding',
+        'Portamento', 'Thumpy', 'Clicking', 'Popping', 'Finger-Style', 'Pick-Style', 'Muted',
+        'Open', 'Harmonics', 'Fretless', 'Fretted', 'Upright', 'Electric', 'Synth Bass', '808',
+        'Sequenced', 'Arpeggiated', 'Side-Chained', 'Pumping',
+        'Ducked', 'Compressed', 'Parallel-Compressed', 'Saturated', 'Tube-Driven', 'Transistor',
+        'Vintage', 'Modern', 'Lo-Fi', 'Hi-Fi', 'Detuned', 'Chorus-Heavy', 'Flanged',
+        'Phased', 'Delayed', 'Reverb-Tailed', 'Dry', 'Wet', 'Dubbed-Out', 'Reggae-Style'
+    ],
+    
+    chordStyles: [
+        'Sustained', 'Choppy', 'Arpeggiated', 'Staccato', 'Legato', 'Stabs', 'Pulsing', 'Swelling', 
+        'Sparse', 'Dense', 'Rhythmic', 'Ambient', 'Syncopated', 'On-Beat', 'Off-Beat', 'Jazzy',
+        'Clustered', 'Open-Voiced', 'Close-Voiced', 'Rootless', 'Slash-Chords', 'Inversions',
+        'Extended', 'Altered', 'Suspended', 'Added-Tone', 'Power-Chords', 'Triads', 'Seventh-Chords',
+        'Ninth-Chords', 'Eleventh-Chords', 'Thirteenth-Chords', 'Diminished', 'Augmented', 'Half-Diminished',
+        'Major-Seventh', 'Minor-Seventh', 'Dominant-Seventh', 'Major-Sixth', 'Minor-Sixth', 'Sus2',
+        'Sus4', 'Add9', 'Add11', 'Add13', 'Quartal', 'Quintal', 'Bitonal', 'Polytonal', 'Modal',
+        'Tonal', 'Atonal', 'Chromatic', 'Diatonic', 'Pentatonic', 'Blues-Influenced', 'Gospel-Style',
+        'Motown-Style', 'Neo-Soul', 'Jazz-Fusion', 'Classical', 'Impressionistic', 'Romantic-Era',
+        'Baroque', 'Renaissance', 'Contemporary', 'Experimental', 'Dissonant', 'Consonant', 'Resolved',
+        'Unresolved', 'Tension-Building', 'Tension-Releasing', 'Pedal-Point', 'Drone', 'Ostinato',
+        'Sequenced', 'Gated', 'Tremolo', 'Vibrato', 'Shimmer', 'Pad-Like', 'Piano-Style', 'Guitar-Style',
+        'Organ-Style', 'String-Style', 'Brass-Style', 'Synth-Style', 'Electric-Piano', 'Rhodes-Style',
+        'Wurlitzer-Style', 'Clavinet-Style', 'Harpsichord-Style', 'Mellotron-Style', 'Vintage-Keys',
+        'Modern-Synth', 'Analog-Synth', 'Digital-Synth', 'FM-Synth', 'Wavetable', 'Sampled'
+    ],
+    
+    melodyStyles: [
+        'Syncopated', 'Understated', 'Bold', 'Stepwise', 'Leaping', 'Repetitive', 'Evolving', 
+        'Call-Response', 'Ornamental', 'Minimal', 'Complex', 'Singable', 'Angular', 'Smooth',
+        'Chromatic', 'Diatonic', 'Pentatonic', 'Blues-Scale', 'Modal', 'Whole-Tone', 'Octatonic',
+        'Ascending', 'Descending', 'Arch-Shaped', 'Wave-Shaped', 'Cascading', 'Climbing', 'Falling',
+        'Pedal-Tone', 'Ostinato', 'Motif-Based', 'Through-Composed', 'Verse-Chorus', 'AABA',
+        'AAB', 'Riff-Based', 'Hook-Driven', 'Lyrical', 'Instrumental', 'Vocal-Like', 'Speech-Like',
+        'Sung', 'Rapped', 'Spoken', 'Whispered', 'Shouted', 'Melismatic', 'Syllabic', 'Rhythmic',
+        'Melodic', 'Harmonic', 'Contrapuntal', 'Homophonic', 'Polyphonic', 'Monophonic', 'Unison',
+        'Octaves', 'Thirds', 'Sixths', 'Fourths', 'Fifths', 'Parallel', 'Contrary', 'Oblique',
+        'Similar-Motion', 'Sequence', 'Imitation', 'Canon', 'Fugal', 'Theme-Variation', 'Development',
+        'Fragmentation', 'Augmentation', 'Diminution', 'Inversion', 'Retrograde', 'Retrograde-Inversion',
+        'Transposition', 'Modulation', 'Pivot', 'Direct', 'Common-Tone', 'Chromatic-Mediant',
+        'Sudden', 'Gradual', 'Prepared', 'Unprepared', 'Expected', 'Unexpected', 'Predictable',
+        'Surprising', 'Familiar', 'Novel', 'Traditional', 'Experimental', 'Conservative', 'Avant-Garde',
+        'Mainstream', 'Underground', 'Pop-Influenced', 'Jazz-Influenced', 'Classical-Influenced',
+        'Folk-Influenced', 'World-Music', 'Ethnic', 'Regional', 'Universal', 'Timeless', 'Dated',
+        'Retro', 'Modern', 'Futuristic', 'Nostalgic', 'Contemporary'
+    ],
+    
+    padStyles: [
+        'Interspersed', 'Big', 'Subtle', 'Lush', 'Thin', 'Warm', 'Cold', 'Evolving', 'Static', 
+        'Layered', 'Granular', 'Cinematic', 'Atmospheric', 'Textural', 'Harmonic', 'Melodic',
+        'Rhythmic', 'Pulsing', 'Breathing', 'Swelling', 'Shrinking', 'Growing', 'Fading', 'Sustained',
+        'Short', 'Long', 'Infinite', 'Gated', 'Chopped', 'Stuttering', 'Smooth', 'Rough', 'Soft',
+        'Hard', 'Bright', 'Dark', 'Light', 'Heavy', 'Airy', 'Dense', 'Sparse', 'Full', 'Empty',
+        'Hollow', 'Solid', 'Transparent', 'Opaque', 'Glassy', 'Metallic', 'Wooden', 'Plastic',
+        'Organic', 'Synthetic', 'Analog', 'Digital', 'Vintage', 'Modern', 'Lo-Fi', 'Hi-Fi',
+        'Degraded', 'Pristine', 'Clean', 'Dirty', 'Processed', 'Raw', 'Filtered', 'Unfiltered',
+        'Resonant', 'Damped', 'Ringing', 'Muted', 'Open', 'Closed', 'Filtered-Sweep', 'Static-Filter',
+        'Moving', 'Still', 'Active', 'Passive', 'Foreground', 'Background', 'Prominent', 'Subtle',
+        'Obvious', 'Hidden', 'Evident', 'Obscure', 'Clear', 'Murky', 'Defined', 'Undefined',
+        'Sharp', 'Blurred', 'Focused', 'Diffused', 'Centered', 'Wide', 'Narrow', 'Broad', 'Tight',
+        'Loose', 'Compressed', 'Dynamic', 'Pumping', 'Ducked', 'Side-Chained', 'Parallel', 'Series',
+        'Dry', 'Wet', 'Room', 'Hall', 'Plate', 'Spring', 'Chamber', 'Cathedral', 'Ambience',
+        'Space', 'Depth', 'Dimension', 'Width', 'Height', 'Distance', 'Proximity', 'Near', 'Far',
+        'Close', 'Distant', 'Intimate', 'Epic', 'Small', 'Large', 'Tiny', 'Massive', 'Micro',
+        'Macro', 'Miniature', 'Gigantic'
+    ],
+    
+    leadInstruments: [
+        'Piano', 'Electric Guitar', 'Acoustic Guitar', 'Synthesizer', 'Strings', 'Brass', 'Saxophone',
+        'Vocals', 'Electric Piano', 'Organ', 'Flute', 'Lead Synth', 'Pad Synth', 'Bass (Melodic)',
+        'Marimba', 'Violin', 'Cello', 'Viola', 'Double Bass', 'Harp', 'Harpsichord', 'Clavinet',
+        'Accordion', 'Harmonica', 'Banjo', 'Mandolin', 'Ukulele', 'Sitar', 'Koto', 'Shamisen',
+        'Erhu', 'Guzheng', 'Oud', 'Bouzouki', 'Balalaika', 'Dulcimer', 'Zither', 'Lyre', 'Psaltery',
+        'Trumpet', 'Trombone', 'French Horn', 'Tuba', 'Flugelhorn', 'Cornet', 'Euphonium',
+        'Alto Sax', 'Tenor Sax', 'Baritone Sax', 'Soprano Sax', 'Clarinet', 'Bass Clarinet',
+        'Oboe', 'English Horn', 'Bassoon', 'Contrabassoon', 'Recorder', 'Piccolo', 'Pan Flute',
+        'Ocarina', 'Shakuhachi', 'Didgeridoo', 'Bagpipes', 'Concertina', 'Melodica', 'Vocoder',
+        'Talkbox', 'Autotune Vocals', 'Choir', 'Male Vocals', 'Female Vocals', 'Child Vocals',
+        'Falsetto', 'Baritone', 'Tenor', 'Alto', 'Soprano', 'Bass Voice', 'Whistle', 'Beatbox',
+        'Grand Piano', 'Upright Piano', 'Toy Piano', 'Prepared Piano', 'Rhodes', 'Wurlitzer',
+        'Clavichord', 'Celesta', 'Glockenspiel', 'Vibraphone', 'Xylophone', 'Tubular Bells',
+        'Steel Drums', 'Kalimba', 'Music Box', 'Dulcitone', 'Ondes Martenot', 'Theremin',
+        'Mellotron', 'Chamberlin', 'Optigan', 'String Ensemble', 'Brass Ensemble', 'Woodwind Ensemble',
+        'String Quartet', 'Symphony Orchestra', 'Chamber Orchestra', 'Big Band', 'Jazz Ensemble',
+        'Analog Synth', 'Digital Synth', 'Modular Synth', 'FM Synth', 'Wavetable Synth', 'Granular Synth',
+        'Additive Synth', 'Subtractive Synth', 'Sample-Based Synth', 'Physical Modeling Synth',
+        'Moog', 'ARP', 'Korg', 'Roland', 'Yamaha', 'Sequential', 'Oberheim', 'Prophet', 'Juno',
+        'Jupiter', 'DX7', 'CS-80', 'Minimoog', 'MS-20', 'SH-101', 'TB-303 (Lead)', 'Vocoder Synth',
+        'Arpeggiator', 'Sequencer-Based', 'Sample and Hold', 'Noise Generator', 'Ring Modulator',
+        'Electric Sitar', 'Electric Violin', 'Electric Cello', 'MIDI Guitar', 'MIDI Wind Controller',
+        'EWI (Electronic Wind)', 'Omnichord', 'Stylophone', 'Keytar', 'Laser Harp', 'iPad/Tablet',
+        'Smartphone', 'Game Boy', 'Chiptune', '8-Bit', '16-Bit', 'NES', 'SNES', 'Sega Genesis',
+        'Commodore 64', 'SID Chip', 'FM Chip', 'PSG Chip'
+    ],
+        
+        effects: [
+        'Fast Delay', 'Slow Delay', 'Low-Pass Filter', 'High-Pass Filter', 'Reverb', 'Chorus', 
+        'Phaser', 'Flanger', 'Distortion', 'Bitcrusher', 'Ping-Pong Delay', 'Tape Saturation', 
+        'Auto-Pan', 'Tremolo', 'Ring Modulator', 'Shimmer Reverb', 'Spring Reverb', 'Plate Reverb',
+        'Hall Reverb', 'Room Reverb', 'Chamber Reverb', 'Convolution Reverb', 'Gated Reverb',
+        'Reverse Reverb', 'Slapback Delay', 'Dotted Eighth Delay', 'Tape Echo', 'Analog Delay',
+        'Digital Delay', 'Granular Delay', 'Multi-Tap Delay', 'Feedback Delay', 'Ducking Delay',
+        'Band-Pass Filter', 'Notch Filter', 'Comb Filter', 'Formant Filter', 'Overdrive', 'Fuzz', 'Boost', 'Tube Amp',
+        'Guitar Amp Sim', 'Bass Amp Sim', 'Cabinet Sim', 'Preamp', 'Compressor', 'Limiter',
+        'Expander', 'Gate', 'Transient Shaper', 'Multiband Compression', 'Parallel Compression',
+        'Sidechain Compression', 'Stereo Widener', 'Mid-Side Processing', 'Haas Effect', 'Doubler',
+        'Harmonizer', 'Pitch Shifter', 'Octaver', 'Vocoder', 'Auto-Tune', 'Formant Shift',
+        'Time Stretch', 'Granular Synthesis', 'Glitch', 'Stutter', 'Buffer Override', 'Vinyl Sim',
+        'Tape Stop', 'Speed Up/Down', 'Lo-Fi', 'Bit Reduction', 'Sample Rate Reduction', 'Aliasing',
+        'Noise Gate', 'De-Esser', 'Exciter', 'Enhancer', 'Maximizer', 'Stereo Imager', 'Mono-Maker',
+        'Phase Rotation', 'Phase Alignment', 'All-Pass Filter', 'EQ', 'Parametric EQ', 'Graphic EQ',
+        'Shelving EQ', 'Baxandall EQ', 'Pultec EQ', 'API EQ', 'Neve EQ', 'SSL EQ', 'Dynamic EQ',
+        'Match EQ', 'Linear Phase EQ', 'Minimum Phase EQ', 'Resonant EQ', 'Filter Bank', 'Talkbox',
+        'Leslie Speaker', 'Rotary Speaker', 'Spring Tank', 'Amp Tremolo', 'Bias Tremolo', 'Vibrato',
+        'Univibe', 'Rotary', 'Doppler', 'Frequency Shifter', 'Resonator', 'Spectral Delay',
+        'Spectral Filter', 'Spectral Freeze', 'Spectral Shift', 'Convolution', 'Impulse Response',
+        'Cabinet IR', 'Space IR', 'Spring IR', 'Degradation', 'Wow & Flutter', 'Dropout',
+        'Hiss', 'Hum', 'Crackle', 'Dust', 'Scratch', 'Warble', 'Tube Drive', 'Transistor Drive',
+        'Console Drive', 'Tape Drive', 'Saturation', 'Soft Clip', 'Hard Clip', 'Wave Shaping',
+        'Wave Folding', 'Cross-Over Distortion', 'Asymmetric Distortion', 'Diode Clipping',
+        'Transformer Saturation', 'Magnetic Saturation', 'Tube Bias', 'Class A Distortion',
+        'Phantom Center', 'Pseudo Stereo', 'Stereo Spread', 'Width Control', 'Correlation Meter',
+        'Goniometer', 'Spectral Analyzer', 'Oscilloscope', 'Metering', 'Gain Staging'
+    ],
+    
+    wildCards: [
+        'Reverse Something', 'Halftime Something', 'Double-Time Something', 'Add Vinyl Crackle', 'Cut Out Drums', 'Filter Sweep', 
+        'Pitch Shift Element', 'Add Vocal Chops', 'Use Glitch Effects', 'Add White Noise', 
+        'Layer Textures', 'Automate Volume', 'Add Transition FX', 'Add Impact Hits',
+        'Use Reverse Cymbals', 'Add Snare Rolls', 'Add Drum Fills', 'Drop Out Bass', 'Drop Out Everything', 'Time Stretch Something', 'Pitch Bend',
+        'Add Portamento', 'Use Arpeggiator', 'Use Tape Stop',
+        'Add Downward Pitch', 'Use Bit Crush', 'Add Lo-Fi Effect', 'Add Radio Effect', 'Add Telephone Effect',
+        'Chop and Rearrange', 'Add Nature Sounds', 'Add Foley', 'Add Risers & Falls', 'Add Whooshes', 
+        'Add Explosions', 'Add Sub Drops', 'Add Bass Drops', 'Add 808 Slides',
+        'Add Pitch Glides', 'Add Bell', 'Add Gong',
+        'Add Crash', 'Add Metronome', 'Add Morse Code', 'Add Cymbal Choke', 'Add Tom Roll',
+        'Add Timpani Roll', 'Add Orchestra Hit', 'Add Stab', 'Add Accent', 
+        'Triple-Time Something', 'Quarter-Time Something',
+        'Add Polyrhythm', 'Add Time Signature Change', 'Add Tempo Change',
+        'Add Atonal Section', 'Add Dissonant Cluster', 'Add Microtonal Elements', 'Add Quarter Tones',
+        'Add Glissando', 'Add Portamento Slide', 'Add Pitch Bend', 'Add Vibrato', 'Add Trill',
+        'Add Grace Notes', 'Add Riffs',
+        'Add Background Vocals', 'Add Harmonies', 'Add Octave Vocals', 'Add Unison Vocals',
+        'Add Call and Response', 'Add Vocal Layering', 'Add Vocal Doubles', 'Add Vocal Triples',
+        'Add Whisper Track', 'Add Shout Track', 'Add Scream', 'Add Growl', 'Add Rasp',
+        'Add Breathiness', 'Add Nasality', 'Add Throat Singing',
+        'Add Yodel', 'Add Scat', 'Add Beatbox', 'Add Vocal Percussion', 'Add Mouth Sounds',
+        'Add Tongue Clicks', 'Add Chant',
+        'Add Autotuned Section', 'Add Vocoder Section', 'Add Talkbox Section', 
+        'Add Telephone Vocal', 'Add Distorted Vocal', 'Add Bitcrushed Vocal', 'Add Lo-Fi Vocal',
+        'Add Reversed Vocal', 'Add Pitched Vocal', 'Add Formant Shifted Vocal', 'Add Chipmunk Vocal',
+        'Add Deep Vocal', 'Add Spacey Vocal',
+        'Add Ethereal Vocal', 'Add Haunting Vocal', 'Add Chopped Vocal', 'Add Stuttered Vocal',
+        'Add Delayed Vocal Throws', 'Add Vocal Echo', 'Add Vocal Reverb Tail', 'Add Acapella Section',
+        'Add Instrumental Section', 'Add Solo Section', 'Add Orchestral Hit', 'Add String Swell', 'Add Brass Fanfare',
+        'Add Timpani Roll', 'Add Cymbal Crash', 'Add Gong Strike',
+        'Add Theremin', 'Add Time-Stretched Sample', 'Add Pitch-Shifted Sample',
+        'Add Granular Sample', 'Add Reversed Sample', 'Add Chopped Sample', 'Add Repitched Sample',
+        'Add Formant Sample', 'Add Sample Layering', 'Add Sample Stacking', 'Add Sample Blend',
+        'Add Humanized Drums', 'Add Swing Drums', 'Add Shuffled Drums', 'Add Straight Drums',
+        'Add Jazz Drums', 'Add Rock Drums', 'Add Metal Drums', 'Add Punk Drums', 'Add Funk Drums',
+        'Add Disco Drums', 'Add House Drums', 'Add Techno Drums', 'Add Trance Drums', 'Add Dubstep Drums',
+        'Add Trap Drums', 'Add Drill Drums', 'Add Boom Bap Drums', 'Add Lo-Fi Drums', 'Add Breakbeat',
+        'Add Jungle Drums', 'Add DnB Drums', 'Add Garage Drums',
+        'Add Triplet Feel', 'Add Syncopated Rhythm', 'Add Polyrhythmic Pattern',
+        'Add Odd Time Signature', 'Add Waltz Feel', 'Add Riff', 'Add Lick', 'Add Fill', 'Add Turnaround',
+        'Add False Ending', 'Add Extended Outro', 'Add Fade Out', 'Add Cold Ending',
+        'Add Abrupt Stop', 'Add Dramatic Pause', 'Add Crowd Noise',
+        'Add Ambient Noise', 'Add Restaurant Chatter', 'Add Traffic Sounds', 'Add Rain',
+        'Add Thunder', 'Add Wind', 'Add Fire Crackle', 'Add Water Flowing', 'Add Ocean Waves',
+        'Add Birds Chirping', 'Add Crickets', 'Add Forest Ambience', 'Add City Ambience',
+        'Add Space Ambience', 'Add Sci-Fi Ambience', 'Add Horror Ambience', 'Add Tension Builder',
+        'Add Suspense Element', 'Add Jump Scare', 'Add Easter Egg', 'Add Hidden Message',
+        'Add Backwards Message', 'Add Subliminal Sound',
+        'Add Mid-Side Trick', 'Add Stereo Trick', 'Add Phase Trick', 'Add Proximity Effect',
+        'Add Distance Cue', 'Add Doppler Effect', 'Add Motion Simulation', 'Add Room Simulation', 'Add Air', 'Add Presence',
+        'Add Thickness', 'Add Warmth', 'Add Brightness', 'Add Darkness', 'Add Edge',
+        'Add Grit', 'Add Crunch', 'Add Fuzz', 'Add Grunge', 'Add Polish',
+        'Add Sparkle', 'Add Shimmer', 'Add Vintage Character',
+        'Add Analog Warmth', 'Add Digital Clarity', 'Add Tape Compression',
+        'Add Console Glue', 'Add Mix Bus Processing', 'Add Parallel Processing',
+        'Add Alchemist Atmosphere', 'Add Madlib Texture',
+        'Add Soul', 'Add Horn', 'Add DJ Scratch'
+    ],
+
+    arrangements: [
+        'I → V → C → V → C → X → C → O',
+        'I → V → PC → C → V → PC → C → X → C',
+        'V → C → V → C → X → C',
+        'I → V → C → V → C → S → C → O',
+        'I → V → C → V → C → O',
+        'I → PC → C → V → PC → C → X → C → O',
+        'V → PC → C → X → V → PC → C → X → C',
+        'I → V → C → X → V → C → O',
+        'I → V → C → V → C → M8 → C',
+        'I → V → C → V → C → B → C → O',
+        'I → V → PC → C → B → C → O',
+        'I → V → C → V → C → O',
+        'I → V → C → V → C → X → C',
+        'I → V → C → B → V → C → O',
+        'V → C → B → V → C → X → C',
+        'I → V → C → S → C → V → C → O',
+        'I → V → PC → C → V → C → X → C → O',
+        'I → V → PC → C → V → PC → C → O',
+        'V → PC → C → X → C → X → C',
+        'I → V → C → V → C → V → C → O',
+        'I → V → C → B → V → C → B → C',
+        'I → PC → V → C → V → C → X → C → O',
+        'I → V → PC → C → V → C → O',
+        'V → C → V → C → B → V → C',
+        'I → V → C → M8 → V → C → O',
+        'I → V → C → V → C → S → C → O',
+        'I → V → PC → C → X → V → PC → C → O',
+        'V → PC → C → V → C → X → V → C',
+        'I → V → C → V → C → V → C → X → C → O',
+        'I → V → C → X → C → X → C',
+        'I → V → C → B → C → V → C → O',
+        'I → PC → C → S → C → V → C → O',
+        'V → C → X → V → C → B → C',
+        'I → V → C → V → PC → C → V → C → O',
+        'I → V → C → B → V → C → X → C',
+        'I → V → C → V → C → S → C → O',
+        'V → PC → C → V → PC → C → X → C → O',
+        'I → V → C → X → C → V → C → X → C',
+        'I → V → C → V → C → M16 → C → O',
+        'I → PC → V → C → X → V → C → O',
+        'I → V → PC → C → V → C → X → C → O',
+        'V → C → V → C → S → V → C',
+        'I → V → C → B → V → C → S → C → O',
+        'I → V → PC → C → X → V → C → O',
+        'I → V → C → V → PC → C → X → C → O',
+        'V → PC → C → B → V → C → O',
+        'I → V → C → S → C → X → C → O',
+        'I → V → C → V → C → B → V → C',
+        'I → V → C → V → C → X → C → X → C',
+        'V → C → X → C → V → C → O',
+        'I → PC → C → V → C → S → C → O',
+        'I → V → C → V → C → V → C → M8 → O',
+        'I → V → PC → C → X → V → C → O',
+        'V → PC → C → V → C → B → V → C',
+        'I → V → C → X → V → C → X → C → O',
+        'I → V → C → B → C → V → C → O',
+        'I → V → C → V → PC → C → V → PC → C → O',
+        'V → C → V → C → X → V → C → X → C',
+        'I → PC → V → C → B → V → C → O',
+        'I → V → C → V → C → V → C → X → C',
+        'I → V → PC → C → V → PC → C → X → C → O',
+        'I → V → C → S → C → V → C → S → C → O',
+        'V → PC → C → X → V → PC → C → O',
+        'I → V → C → V → C → B → V → C → B → C',
+        'I → V → PC → C → S → C → V → C → O',
+        'I → V → C → X → V → C → X → C → O',
+        'V → C → B → V → C → S → C',
+        'I → PC → C → V → C → X → V → C → O',
+        'I → V → C → V → PC → C → M8 → C → O',
+        'I → V → C → X → V → C → X → C → O',
+        'V → PC → C → V → PC → C → B → C',
+        'I → V → C → V → C → V → C → S → C → O',
+        'I → V → C → B → V → C → X → V → C',
+        'I → PC → V → C → S → C → V → C → O',
+        'V → C → V → C → M8 → V → C',
+        'I → V → PC → C → V → C → B → C → O',
+        'I → V → C → X → C → V → C → O',
+        'I → V → C → V → C → X → C → X → C → X → C',
+        'V → PC → C → S → C → V → C → O'
+    ]
+    };
+
+    function getRandomItem(array) {
+        return array[Math.floor(Math.random() * array.length)];
+    }
+
+    function getRandomItems(array, count) {
+        const shuffled = [...array].sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, count);
+    }
+
+    let currentInspiration = null;
+
+    function generateInspiration() {
+        return {
+            genre: getRandomItem(data.genres),
+            structure: getRandomItem(data.structures),
+            bpm: getRandomItem(data.bpms),
+            vibe: getRandomItem(data.vibes),
+            percussion: getRandomItem(data.percussionStyles),
+            bass: getRandomItem(data.bassStyles),
+            chords: getRandomItem(data.chordStyles),
+            melody: getRandomItem(data.melodyStyles),
+            pad: getRandomItem(data.padStyles),
+            leadInstrument: getRandomItem(data.leadInstruments),
+            effects: getRandomItems(data.effects, 3),
+            arrangement: getRandomItem(data.arrangements),
+            wildCard: getRandomItem(data.wildCards),
+            wildCard2: getRandomItem(data.wildCards),
+            wildCard3: getRandomItem(data.wildCards),
+            wildCard4: getRandomItem(data.wildCards)
+        };
+    }
+
+    function refreshItem(key, dataKey, cardElement, isMulti = false, count = 1) {
+        // Find the value element(s) in the card
+        const valueElement = isMulti ? 
+            cardElement.querySelector('.multi-value') : 
+            cardElement.querySelector('.result-value');
+        
+        // Add animation class
+        valueElement.classList.add('value-refresh');
+        
+        // Update the value after animation starts
+        setTimeout(() => {
+            if (isMulti) {
+                currentInspiration[key] = getRandomItems(data[dataKey], count);
+            } else {
+                currentInspiration[key] = getRandomItem(data[dataKey]);
+            }
+            
+            // Update just the value display
+            if (isMulti) {
+                valueElement.innerHTML = '';
+                currentInspiration[key].forEach(item => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'multi-value-item';
+                    itemDiv.textContent = item;
+                    valueElement.appendChild(itemDiv);
+                });
+            } else {
+                valueElement.textContent = currentInspiration[key];
+            }
+        }, 250);
+        
+        // Remove animation class after it completes
+        setTimeout(() => {
+            valueElement.classList.remove('value-refresh');
+        }, 500);
+    }
+
+    function createResultCard(label, value, key, dataKey, isMulti = false, count = 1) {
+        const card = document.createElement('div');
+        card.className = 'result-card';
+        
+        const headerDiv = document.createElement('div');
+        headerDiv.style.display = 'flex';
+        headerDiv.style.justifyContent = 'space-between';
+        headerDiv.style.alignItems = 'center';
+        headerDiv.style.marginBottom = '8px';
+        
+        const labelDiv = document.createElement('div');
+        labelDiv.className = 'result-label';
+        labelDiv.textContent = label;
+        
+        const refreshBtn = document.createElement('button');
+        refreshBtn.textContent = '🔄';
+        refreshBtn.className = 'refresh-btn';
+        refreshBtn.setAttribute('aria-label', `Refresh ${label}`);
+        refreshBtn.setAttribute('title', `Refresh ${label}`);
+        
+        refreshBtn.addEventListener('click', () => {
+            refreshBtn.classList.add('refreshing');
+            setTimeout(() => {
+                refreshBtn.classList.remove('refreshing');
+            }, 500);
+            refreshItem(key, dataKey, card, isMulti, count);
+        });
+        
+        headerDiv.appendChild(labelDiv);
+        headerDiv.appendChild(refreshBtn);
+        card.appendChild(headerDiv);
+        
+        if (isMulti) {
+            const multiDiv = document.createElement('div');
+            multiDiv.className = 'multi-value';
+            value.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'multi-value-item';
+                itemDiv.textContent = item;
+                multiDiv.appendChild(itemDiv);
+            });
+            card.appendChild(multiDiv);
+        } else {
+            const valueDiv = document.createElement('div');
+            valueDiv.className = 'result-value';
+            valueDiv.textContent = value;
+            card.appendChild(valueDiv);
+        }
+        
+        return card;
+    }
+
+    function displayResults(inspiration) {
+        const resultsGrid = document.getElementById('resultsGrid');
+        const resultsSection = document.getElementById('resultsSection');
+        
+        resultsGrid.innerHTML = '';
+        
+        resultsGrid.appendChild(createResultCard('Genre', inspiration.genre, 'genre', 'genres'));
+        resultsGrid.appendChild(createResultCard('Chord Structure', inspiration.structure, 'structure', 'structures'));
+        resultsGrid.appendChild(createResultCard('BPM', inspiration.bpm, 'bpm', 'bpms'));
+        resultsGrid.appendChild(createResultCard('Vibe', inspiration.vibe, 'vibe', 'vibes'));
+        resultsGrid.appendChild(createResultCard('Lead Instrument', inspiration.leadInstrument, 'leadInstrument', 'leadInstruments'));
+        resultsGrid.appendChild(createResultCard('Percussion Style', inspiration.percussion, 'percussion', 'percussionStyles'));
+        resultsGrid.appendChild(createResultCard('Bass Style', inspiration.bass, 'bass', 'bassStyles'));
+        resultsGrid.appendChild(createResultCard('Chord Style', inspiration.chords, 'chords', 'chordStyles'));
+        resultsGrid.appendChild(createResultCard('Melody Style', inspiration.melody, 'melody', 'melodyStyles'));
+        resultsGrid.appendChild(createResultCard('Pad/Ambience Style', inspiration.pad, 'pad', 'padStyles'));
+        resultsGrid.appendChild(createResultCard('Effects', inspiration.effects, 'effects', 'effects', true, 3));
+        resultsGrid.appendChild(createResultCard('Suggested Arrangement', inspiration.arrangement, 'arrangement', 'arrangements'));
+        resultsGrid.appendChild(createResultCard('Wild Card', inspiration.wildCard, 'wildCard', 'wildCards'));
+        resultsGrid.appendChild(createResultCard('Wild Card 2', inspiration.wildCard2, 'wildCard2', 'wildCards'));
+        resultsGrid.appendChild(createResultCard('Wild Card 3', inspiration.wildCard3, 'wildCard3', 'wildCards'));
+        resultsGrid.appendChild(createResultCard('Wild Card 4', inspiration.wildCard4, 'wildCard4', 'wildCards'));
+        
+        resultsSection.classList.remove('hidden');
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', () => {
+        currentInspiration = generateInspiration();
+        displayResults(currentInspiration);
+    });
+</script>
+</body>
+</html>
